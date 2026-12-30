@@ -3,17 +3,9 @@
 #
 # Input, as an environment variable: clone (the path that prepare.sh printed).
 set -euo pipefail
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 
-temp=$(realpath -- "${TMPDIR:-/tmp}")
-clone=$(realpath -m -- "${clone:?clone is required}")
-folder=$(dirname -- "$clone")
-
-if [[ $(basename -- "$clone") != repo || $(dirname -- "$folder") != "$temp" ||
-  ! $(basename -- "$folder") =~ ^tests-review\.[A-Za-z0-9]{6}$ ]]; then
-  echo "ERROR: not a folder created by prepare: $clone" >&2
-  exit 1
-fi
-
+find_folder
 if [[ -d $folder ]]; then
   chmod -R u+w -- "$folder" # some tools make their files read-only
   rm -rf -- "$folder"

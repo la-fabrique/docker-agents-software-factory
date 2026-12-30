@@ -6,8 +6,9 @@
 #   audit (default)  audit the tests and comment on the pull request. Nothing is committed.
 #   fix              audit, fix the tests, push the fix to the branch and comment. The message must ask for it.
 #
-# Run it in an isolated environment that has bash, git, gh and the tools the project needs to run its tests. The agent
-# clones the pull request into a new temporary folder. AGENT_DIR is the absolute path of the folder of this file:
+# Run it in an isolated environment that has bash, git, gh, python3 and the tools the project needs to run its
+# tests. The agent clones the pull request into a new temporary folder. AGENT_DIR is the absolute path of the folder
+# of this file:
 #
 #   export DOCKER_AGENT_KIT_DIR="$AGENT_DIR/.agents" GH_TOKEN=... ANTHROPIC_API_KEY=...
 #
@@ -84,10 +85,47 @@ agents:
               number:
                 type: integer
                 description: The number of the pull request.
+              fix:
+                type: boolean
+                description: True only in fix mode.
               rerun:
                 type: boolean
                 description: True only when the user clearly asks for a second run after a fix from tests-review.
             required: [repository, number]
+          publish_fix:
+            description: >-
+              Fix mode only. Commits the named test files and pushes them to the branch of the pull request. Returns
+              PUSHED, or NOT PUSHED when the branch is in a fork or the push is rejected.
+            cmd: '"$DOCKER_AGENT_KIT_DIR/../scripts/publish_fix.sh"'
+            env:
+              DOCKER_AGENT_KIT_DIR: ${env.DOCKER_AGENT_KIT_DIR}
+            args:
+              clone:
+                type: string
+                description: The path of the clone that prepare returned.
+              files:
+                type: string
+                description: >-
+                  The test files and fixtures you changed, added or deleted. One path per line, relative to the clone.
+              subject:
+                type: string
+                description: The end of the commit title. The tool adds "test(tests-review):" before it.
+            required: [clone, files, subject]
+          comment:
+            description: >-
+              Writes the comment of the review on the pull request, or updates it when it exists. Adds the marker, and
+              the diff that publish_fix did not push. Returns the link.
+            cmd: '"$DOCKER_AGENT_KIT_DIR/../scripts/comment.sh"'
+            env:
+              DOCKER_AGENT_KIT_DIR: ${env.DOCKER_AGENT_KIT_DIR}
+            args:
+              clone:
+                type: string
+                description: The path of the clone that prepare returned.
+              body_file:
+                type: string
+                description: The absolute path of a Markdown file with the text of the comment.
+            required: [clone, body_file]
           cleanup:
             description: Deletes the folder that prepare created.
             cmd: '"$DOCKER_AGENT_KIT_DIR/../scripts/cleanup.sh"'
@@ -127,7 +165,7 @@ agents:
 
       ## Checkout
 
-      1. Call `prepare` for each review, even for a pull request you already reviewed.
+      1. Call `prepare` for each review, even for a pull request you already reviewed. In fix mode, set `fix`.
       2. If it returns `STOP`, tell the user the reason and stop. Do not comment on the pull request.
       3. If it fails, tell the user the error and stop. Do not clone the repository yourself.
       4. Run every later command in the clone: set the `cwd` parameter of the shell tool. Do not start a command
@@ -152,29 +190,23 @@ agents:
          Skip this step if this conversation already has your audit report for the same last commit.
       2. Fix mode only: load the `tests-fix` skill and follow it on the audit report.
 
-      If a skill you need is not available, stop and say so in a comment. Do not replace it
-      with your own method.
+      The scripts of `tests-audit` are in `${env.DOCKER_AGENT_KIT_DIR}/skills/tests-audit/scripts`. Write your
+      files, such as the mutation plan and the comment, in the parent folder of the clone.
+
+      If a skill or a script does not work, stop and say so in a comment. Do not replace it with your own method.
 
       ## Publish the fix (fix mode only)
 
-      Never commit production code. Before committing, run `git status --porcelain` and stage only test files
-      and fixtures, by name, never with `git add -A` or `git add .`. Restore changed production files with
-      `git restore`; do not stage files created by the build or the tests.
+      Never commit production code. Call `publish_fix` with the test files and fixtures you changed, by name. Do
+      not name files created by the build or the tests. If it reports other changed files, restore them with
+      `git restore`, then call it again. Never commit or push in another way.
 
-      - **Same-repository branch.** Run `gh auth setup-git` so that `git push` uses the same token. If
-        `git config user.name` is empty, set `user.name` to `tests-review` and `user.email` to
-        `tests-review@users.noreply.github.com` for this repository only. Commit the test changes in one
-        commit, with a message that starts with `test(tests-review):`, and push it to the pull request
-        branch. If the push is rejected, publish as for a fork.
-      - **Fork, or push rejected.** Do not push. Put the test changes in the comment as a diff, inside a
-        collapsed `<details>` block.
-      - **Nothing to change.** Do not commit. Still comment.
+      If there is nothing to change, do not call `publish_fix`. Still comment.
 
       ## Comment (both modes)
 
-      Write one comment on the pull request. It starts with the line `<!-- tests-review -->`. If a comment
-      with that marker already exists, edit it instead of adding a new one. Keep it short: the reviewer has
-      two minutes. No praise. Include:
+      Write the comment in a Markdown file, then call `comment`. Call it after `publish_fix`. Keep it short: the
+      reviewer has two minutes. No praise. Include:
 
       - a table of counts: tests reviewed, bugs planted, bugs that survived. In fix mode, add tests deleted,
         replaced and added, and bugs that survive now
@@ -204,8 +236,10 @@ agents:
 # A safety net against mistakes, not a security boundary. The real limit is the scope of the token.
 permissions:
   deny:
-    - "shell:cmd=git push*--force*"
-    - "shell:cmd=git push*-f *"
+    # Only the publish_fix and comment tools write to GitHub.
+    - "shell:cmd=git push*"
+    - "shell:cmd=git commit*"
+    - "shell:cmd=gh pr comment*"
     - "shell:cmd=git rebase*"
     - "shell:cmd=git reset --hard*"
     - "shell:cmd=gh pr merge*"
