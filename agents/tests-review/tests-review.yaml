@@ -122,10 +122,10 @@ agents:
               clone:
                 type: string
                 description: The path of the clone that prepare returned.
-              body_file:
+              body:
                 type: string
-                description: The absolute path of a Markdown file with the text of the comment.
-            required: [clone, body_file]
+                description: The text of the comment, in Markdown.
+            required: [clone, body]
           cleanup:
             description: Deletes the folder that prepare created.
             cmd: '"$DOCKER_AGENT_KIT_DIR/../scripts/cleanup.sh"'
@@ -191,7 +191,7 @@ agents:
       2. Fix mode only: load the `tests-fix` skill and follow it on the audit report.
 
       The scripts of `tests-audit` are in `${env.DOCKER_AGENT_KIT_DIR}/skills/tests-audit/scripts`. Write your
-      files, such as the mutation plan and the comment, in the parent folder of the clone.
+      files, such as the mutation plan, in the parent folder of the clone.
 
       If a skill or a script does not work, stop and say so in a comment. Do not replace it with your own method.
 
@@ -205,8 +205,8 @@ agents:
 
       ## Comment (both modes)
 
-      Write the comment in a Markdown file, then call `comment`. Call it after `publish_fix`. Keep it short: the
-      reviewer has two minutes. No praise. Include:
+      Call `comment` with the text of the comment. In fix mode, wait for the result of `publish_fix` first. Keep it
+      short: the reviewer has two minutes. No praise. Include:
 
       - a table of counts: tests reviewed, bugs planted, bugs that survived. In fix mode, add tests deleted,
         replaced and added, and bugs that survive now
