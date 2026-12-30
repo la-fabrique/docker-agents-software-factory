@@ -8,6 +8,8 @@ license: Apache-2.0
 
 Apply the report of the `tests-audit` skill. If you have none, run `tests-audit` first.
 
+Use the scripts of the `tests-audit` skill, `run_tests.py` and `mutate.py`, as that skill explains.
+
 **You change test files only.** If a test needs a production change, do not write it: report it.
 
 ## Step 1: act on each classified test
@@ -32,11 +34,10 @@ to fail. If it is smaller, extend an existing parametrised test.
 
 Then prove every new or replaced test:
 
-1. Run them all together on the untouched code. They must pass.
-2. For each surviving bug, in **one shell command**: plant it exactly as recorded, print
-   `git diff -- <file>`, run its test, then `git restore -- <file>`, which must run even when the test
-   fails. The diff must not be empty and the test must fail on an assertion.
-3. For each replaced **Mock** test, do the same with a small bug in the behaviour it checks.
+1. Run them all together on the untouched code with `run_tests.py`. They must pass.
+2. Write one plan for `mutate.py`. Add each surviving bug exactly as recorded, with the command of its new test.
+   For each replaced **Mock** test, add a small bug in the behaviour it checks.
+3. Run the plan. Each result must be `FAILED`, on an assertion.
 
 A test that does not fail with the bug planted is not done. Fix it, or remove it and report the bug as still
 uncaught.
@@ -46,7 +47,7 @@ Remove it and report the suspected bug with the evidence.
 
 ## Before you finish
 
-1. Run the project's whole test suite. Nothing that passed before may fail now.
+1. Run the project's whole test suite with `run_tests.py`. Nothing that passed before may fail now.
 2. Run `git status --porcelain`. Every path you changed must be a test file or fixture. Restore any
    production file with `git restore -- <file>` and check again. Ignore untracked files that the tests create.
 

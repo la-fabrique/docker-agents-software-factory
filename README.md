@@ -53,7 +53,7 @@ where anyone on the team can read it, answer it or stop it.
 
 | Agent | What it does |
 | ----- | ------------ |
-| [`tests-review`](agents/tests-review/tests-review.yaml) | Audits the tests of a pull request and comments on it. With `REVIEW_MODE=fix`, it also fixes the tests. |
+| [`tests-review`](agents/tests-review/tests-review.yaml) | Audits the tests of a pull request and comments on it. It also fixes the tests when you ask for it. |
 
 ## Skills
 
@@ -69,10 +69,13 @@ uses, in `.agents/skills`, so the folder is all you need to run the agent. Edit 
 ## Running the agents
 
 There are two ways to run an agent from this repository. The comments at the top of each agent file give the
-command, the variables and the token permissions.
+command, the variables and the token permissions. The message you send names the task, for example the pull
+request. The environment holds only the secrets and the settings that stay the same for every run.
 
 - **On its own.** [Docker Agent](https://docker.github.io/docker-agent/) and a GitHub token are enough. Run it in the isolated environment you prefer:
-  a container, a sandbox, GitHub Actions, Kubernetes.
+  a container, a sandbox, GitHub Actions, Kubernetes. Start a single run with `docker agent run --exec`, from a
+  cron job for example, or talk to the agent from an [AG-UI](https://docs.ag-ui.com) client with
+  `docker agent serve ag-ui`.
 - **In Agent Factory.** These agents are designed with
   [Agent Factory](https://github.com/la-fabrique/agent-factory) in mind, the open-source, self-hosted agent
   factory from the same team. Agent Factory is the recommended way to publish and run them at scale. It is not
