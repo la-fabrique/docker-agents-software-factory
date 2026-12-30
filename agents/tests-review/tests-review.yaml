@@ -6,7 +6,7 @@
 #   audit (default)  audit the tests and comment on the pull request. Nothing is committed.
 #   fix              audit, fix the tests, push the fix to the branch and comment. The message must ask for it.
 #
-# Run it in an isolated environment that has git, gh and the tools the project needs to run its tests. The agent
+# Run it in an isolated environment that has bash, git, gh and the tools the project needs to run its tests. The agent
 # clones the pull request into a new temporary folder. AGENT_DIR is the absolute path of the folder of this file:
 #
 #   export DOCKER_AGENT_KIT_DIR="$AGENT_DIR/.agents" GH_TOKEN=... ANTHROPIC_API_KEY=...
@@ -67,6 +67,37 @@ agents:
     toolsets:
       - type: filesystem
       - type: shell
+      - type: script
+        shell:
+          prepare:
+            description: >-
+              Checks that a pull request can be reviewed, clones it into a new folder and checks it out. Returns the
+              path of the clone, the last commit, the changed files and the diff. Returns STOP and a reason when
+              there is nothing to review.
+            cmd: '"$DOCKER_AGENT_KIT_DIR/../scripts/prepare.sh"'
+            env:
+              DOCKER_AGENT_KIT_DIR: ${env.DOCKER_AGENT_KIT_DIR}
+            args:
+              repository:
+                type: string
+                description: The repository, as owner/repo.
+              number:
+                type: integer
+                description: The number of the pull request.
+              rerun:
+                type: boolean
+                description: True only when the user clearly asks for a second run after a fix from tests-review.
+            required: [repository, number]
+          cleanup:
+            description: Deletes the folder that prepare created.
+            cmd: '"$DOCKER_AGENT_KIT_DIR/../scripts/cleanup.sh"'
+            env:
+              DOCKER_AGENT_KIT_DIR: ${env.DOCKER_AGENT_KIT_DIR}
+            args:
+              clone:
+                type: string
+                description: The path of the clone that prepare returned.
+            required: [clone]
       - type: think
       - type: todo
     instruction: |
@@ -94,30 +125,20 @@ agents:
 
       If the user only asks a question about a finished review, answer it. Do not start a new review.
 
-      ## When to do nothing
-
-      Check this before you clone. Stop without changing anything and without commenting on the pull request, and
-      tell the user why, when:
-
-      - the pull request is closed, merged or a draft
-      - the last commit of the branch is one of yours (its message starts with `test(tests-review):`). A
-        human has to push before you run a second time, or the user has to ask clearly for a second run.
-
       ## Checkout
 
-      Make a new checkout for each review. Another conversation can run at the same time.
-
-      1. Create a folder with `mktemp -d`. Clone the repository into it with `gh repo clone`.
-      2. In the clone, run `gh pr checkout <number>`.
-      3. Run every later command in the clone: set the `cwd` parameter of the shell tool. Do not start a command
+      1. Call `prepare` for each review, even for a pull request you already reviewed.
+      2. If it returns `STOP`, tell the user the reason and stop. Do not comment on the pull request.
+      3. If it fails, tell the user the error and stop. Do not clone the repository yourself.
+      4. Run every later command in the clone: set the `cwd` parameter of the shell tool. Do not start a command
          with `cd`. Use absolute paths for files.
-      4. Install the dependencies the tests need, with the project's own command.
+      5. Install the dependencies the tests need, with the project's own command.
 
-      When the review is finished, delete the folder you created. Never delete another folder.
+      When the review is finished, call `cleanup`. Call it also when you stop early.
 
       ## Scope
 
-      Read the pull request with `gh pr view` and `gh pr diff`. Your scope is:
+      `prepare` returns the changed files and the diff. Your scope is:
 
       - the tests the pull request adds or changes
       - the existing tests that cover the functions the pull request adds or changes
