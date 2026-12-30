@@ -27,14 +27,11 @@
 # DOCKER_AGENT_KIT_DIR is required. It makes Docker Agent load the skills of this folder (.agents/skills) and
 # no others. Without it, Docker Agent loads the skills of the repository under review.
 #
-# GH_TOKEN is required. The `shell` toolset names it. Without it, Docker Agent only prints a warning and starts the
-# agent with no `shell` tool. `prepare` then stops the review.
+# GH_TOKEN is required. The `shell` toolset declares it, so a platform that injects secrets knows the agent needs it.
+# Without it, Docker Agent only prints a warning and starts the agent with no `shell` tool. `prepare` then stops the
+# review.
 #
 # Token permissions: pull requests (write), and contents: read for audit, write for fix. Nothing else.
-#
-# In Agent Factory (github.com/la-fabrique/agent-factory), GH_TOKEN comes from a company tool. The factory injects it
-# only when the `shell` toolset below is identical to the toolset of that tool. Do not add a field to it without
-# telling the IT team of the factory.
 #
 # The agent runs the tests of the pull request, so the code under review executes with GH_TOKEN and
 # ANTHROPIC_API_KEY in its environment. Do not run it on a pull request from a fork you do not trust. An AG-UI
@@ -74,7 +71,7 @@ agents:
     use_skills: [tests]
     toolsets:
       - type: filesystem
-      # Keep this toolset identical to the company tool of Agent Factory. See the comment at the top.
+      # Declares the secret the agent needs. Do not add a field: a platform can match this toolset exactly.
       - type: shell
         env:
           GH_TOKEN: ${env.GH_TOKEN}
