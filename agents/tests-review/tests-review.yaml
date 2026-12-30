@@ -27,6 +27,8 @@
 # DOCKER_AGENT_KIT_DIR is required. It makes Docker Agent load the skills of this folder (.agents/skills) and
 # no others. Without it, Docker Agent loads the skills of the repository under review.
 #
+# GH_TOKEN is required. Without it, `prepare` stops the review.
+#
 # Token permissions: pull requests (write), and contents: read for audit, write for fix. Nothing else.
 #
 # The agent runs the tests of the pull request, so the code under review executes with GH_TOKEN and
