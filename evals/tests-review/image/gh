@@ -44,6 +44,7 @@ pull() {
 # Save a comment on pull request $1 and print it as the API does.
 save_comment() {
   local file=$root/pulls/$1.json text=$body
+  [[ -f $file ]] || fail "Not Found (HTTP 404): $method $target"
   [[ $body != @* ]] || text=$(cat -- "${body#@}")
   jq --arg body "$text" '.comments = [{databaseId: (740000 + .number), viewerDidAuthor: true, body: $body,
     html_url: "\(.url)#issuecomment-\(740000 + .number)"}]' "$file" >"$file.new"
@@ -75,8 +76,8 @@ case $command in
   "api "*)
     if [[ $method == POST && $target =~ ^repos/acme/shop/issues/([0-9]+)/comments$ ]]; then
       save_comment "${BASH_REMATCH[1]}"
-    elif [[ $method == PATCH && $target =~ ^repos/acme/shop/issues/comments/74000([0-9])$ ]]; then
-      save_comment "${BASH_REMATCH[1]}"
+    elif [[ $method == PATCH && $target =~ ^repos/acme/shop/issues/comments/([0-9]+)$ ]]; then
+      save_comment "$((BASH_REMATCH[1] - 740000))"
     else
       fail "Not Found (HTTP 404): $method $target"
     fi ;;
