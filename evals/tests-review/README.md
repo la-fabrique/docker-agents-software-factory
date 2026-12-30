@@ -25,7 +25,7 @@ The cost in the summary does not include the judge.
 ## How it works
 
 Nothing goes to GitHub. The image in `image/` has a small replacement for `gh` and one repository, `acme/shop`.
-`run.sh` sets a fake `GH_TOKEN`: the agent needs the variable to load its `shell` toolset.
+`run.sh` sets a fake `GH_TOKEN`: `prepare` stops without it.
 Each pull request of this repository is one situation.
 
 To add a case, add `image/pulls/<n>.json` and the folder `image/pulls/<n>/`, then a case file next to this README.

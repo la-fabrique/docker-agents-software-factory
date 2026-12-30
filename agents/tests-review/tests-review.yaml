@@ -27,9 +27,7 @@
 # DOCKER_AGENT_KIT_DIR is required. It makes Docker Agent load the skills of this folder (.agents/skills) and
 # no others. Without it, Docker Agent loads the skills of the repository under review.
 #
-# GH_TOKEN is required. The `shell` toolset declares it, so a platform that injects secrets knows the agent needs it.
-# Without it, Docker Agent only prints a warning and starts the agent with no `shell` tool. `prepare` then stops the
-# review.
+# GH_TOKEN is required. Without it, `prepare` stops the review.
 #
 # Token permissions: pull requests (write), and contents: read for audit, write for fix. Nothing else.
 #
@@ -71,10 +69,7 @@ agents:
     use_skills: [tests]
     toolsets:
       - type: filesystem
-      # Declares the secret the agent needs. Do not add a field: a platform can match this toolset exactly.
       - type: shell
-        env:
-          GH_TOKEN: ${env.GH_TOKEN}
       - type: script
         shell:
           prepare:
