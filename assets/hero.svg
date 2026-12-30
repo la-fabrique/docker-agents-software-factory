@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="t d">
+  <title id="t">Docker Agents Software Factory</title>
+  <desc id="d">Single-task, autonomous Docker Agent agents that run your software factory on GitHub. Four agents, each with its own task (issue, branch, pull request, review), all connected to GitHub rather than to each other.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a242e"/><stop offset="0.55" stop-color="#223040"/><stop offset="1" stop-color="#2d3c4b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6fcec9"/><stop offset="1" stop-color="#f5c36e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6fcec9" stop-opacity="0.22"/><stop offset="1" stop-color="#6fcec9" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="380" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="380" rx="24" fill="url(#grid)"/>
+  <g>
+  <circle cx="878" cy="180" r="230" fill="url(#glow)"/>
+  <text x="690" y="98" text-anchor="middle" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#c5ced5">ISSUE</text>
+  <path d="M690 215V258" stroke="#f5c36e" stroke-width="2" stroke-opacity="0.8" stroke-dasharray="4 6" fill="none"/>
+  <polygon transform="translate(690 165)" points="0,-44 38,-22 38,22 0,44 -38,22 -38,-22" fill="#1a242e" stroke="url(#accent)" stroke-width="3"/>
+  <g transform="translate(690 165)" fill="none" stroke="#6fcec9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle r="15"/><circle r="4" fill="#6fcec9" stroke="none"/></g>
+  <circle cx="690" cy="262" r="5" fill="#f5c36e"/>
+  <text x="815" y="98" text-anchor="middle" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#c5ced5">BRANCH</text>
+  <path d="M815 215V258" stroke="#f5c36e" stroke-width="2" stroke-opacity="0.8" stroke-dasharray="4 6" fill="none"/>
+  <polygon transform="translate(815 165)" points="0,-44 38,-22 38,22 0,44 -38,22 -38,-22" fill="#1a242e" stroke="url(#accent)" stroke-width="3"/>
+  <g transform="translate(815 165)" fill="none" stroke="#6fcec9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="-9" cy="-13" r="4.5"/><circle cx="-9" cy="13" r="4.5"/><circle cx="10" cy="-7" r="4.5"/><path d="M-9 -8.5V8.5"/><path d="M10 -2.5C10 6 -9 0 -9 8.5"/></g>
+  <circle cx="815" cy="262" r="5" fill="#f5c36e"/>
+  <text x="940" y="98" text-anchor="middle" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#c5ced5">PULL REQUEST</text>
+  <path d="M940 215V258" stroke="#f5c36e" stroke-width="2" stroke-opacity="0.8" stroke-dasharray="4 6" fill="none"/>
+  <polygon transform="translate(940 165)" points="0,-44 38,-22 38,22 0,44 -38,22 -38,-22" fill="#1a242e" stroke="url(#accent)" stroke-width="3"/>
+  <g transform="translate(940 165)" fill="none" stroke="#6fcec9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="-10" cy="-13" r="4.5"/><circle cx="-10" cy="13" r="4.5"/><circle cx="10" cy="13" r="4.5"/><path d="M-10 -8.5V8.5"/><path d="M10 8.5V-6a5 5 0 0 0 -5 -5H-1"/><path d="M3 -16L-2 -11L3 -6"/></g>
+  <circle cx="940" cy="262" r="5" fill="#f5c36e"/>
+  <text x="1065" y="98" text-anchor="middle" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" fill="#c5ced5">REVIEW</text>
+  <path d="M1065 215V258" stroke="#f5c36e" stroke-width="2" stroke-opacity="0.8" stroke-dasharray="4 6" fill="none"/>
+  <polygon transform="translate(1065 165)" points="0,-44 38,-22 38,22 0,44 -38,22 -38,-22" fill="#1a242e" stroke="url(#accent)" stroke-width="3"/>
+  <g transform="translate(1065 165)" fill="none" stroke="#6fcec9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-13 1L-4 10L14 -9" stroke-width="4"/></g>
+  <circle cx="1065" cy="262" r="5" fill="#f5c36e"/>
+  <rect x="632" y="262" width="491" height="40" rx="20" fill="#1a242e" stroke="#f5c36e" stroke-opacity="0.7" stroke-width="2"/>
+  <text x="877.5" y="287" text-anchor="middle" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="600" fill="#f5c36e">issues  ·  labels  ·  comments  ·  pull requests  ·  reviews</text>
+  <g font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+  <rect x="72" y="52" width="150" height="30" rx="15" fill="#6fcec9" fill-opacity="0.15" stroke="#6fcec9" stroke-opacity="0.6"/>
+  <text x="147" y="73" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="2" fill="#6fcec9">EARLY STAGE</text>
+  <text x="72" y="146" font-size="54" font-weight="800" fill="#ffffff">Docker Agents</text>
+  <text x="72" y="206" font-size="54" font-weight="800" fill="#ffffff">Software Factory</text>
+  <text x="74" y="254" font-size="22" font-weight="600" fill="url(#accent)">Single-task, autonomous Docker Agent agents</text>
+  <text x="74" y="284" font-size="22" font-weight="600" fill="url(#accent)">that run your software factory on GitHub.</text>
+  <text x="74" y="326" font-size="18" fill="#c5ced5">One agent, one task. GitHub is the interface.</text>
+  </g></g>
+</svg>
