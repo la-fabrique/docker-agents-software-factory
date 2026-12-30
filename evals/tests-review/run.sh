@@ -19,5 +19,6 @@ exec docker agent eval "$agent/tests-review.yaml" "$evals" \
   --judge-model anthropic/claude-sonnet-5-6 \
   --env ANTHROPIC_API_KEY \
   --env DOCKER_AGENT_KIT_DIR=/configs/.agents \
+  --env GH_TOKEN=fake \
   --concurrency 4 \
   "$@"
