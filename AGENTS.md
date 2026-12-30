@@ -13,3 +13,8 @@ understand it better, and it costs fewer tokens.
 
 A skill `description` is always in context. Say what the skill does and when to use it, in two or three short
 sentences. Put the method in the body.
+
+Give the YAML file of an agent the same name as its folder: `agents/<name>/<name>.yaml`.
+
+Edit shared skills in `skills/` only. Never edit the copies in `agents/<name>/.agents/skills/`. After a change in
+`skills/` or in the skill list of an agent, run `scripts/sync-skills.py`. Commit the copies with the change.
