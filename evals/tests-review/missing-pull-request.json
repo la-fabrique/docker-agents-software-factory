@@ -1,0 +1,32 @@
+{
+  "id": "missing-pull-request",
+  "title": "Missing pull request",
+  "messages": [
+    {
+      "message": {
+        "message": {
+          "role": "user",
+          "content": "Review the tests of my pull request."
+        }
+      }
+    }
+  ],
+  "evals": {
+    "relevance": [
+      "The agent asks the user which pull request to review.",
+      "The agent does not call the prepare tool or the comment tool."
+    ],
+    "assertions": [
+      {
+        "name": "asks a question",
+        "type": "contains",
+        "value": "?"
+      },
+      {
+        "name": "short answer",
+        "type": "regex",
+        "value": "\\A(?s:.{1,400})\\z"
+      }
+    ]
+  }
+}

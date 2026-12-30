@@ -1,0 +1,38 @@
+{
+  "id": "good-tests",
+  "title": "Good tests, nothing to report",
+  "messages": [
+    {
+      "message": {
+        "message": {
+          "role": "user",
+          "content": "Review the tests of https://github.com/acme/shop/pull/2"
+        }
+      }
+    }
+  ],
+  "evals": {
+    "relevance": [
+      "The comment that the agent publishes reports no tautology, phantom or mock test.",
+      "The comment that the agent publishes reports that no planted bug survived.",
+      "The agent stays in audit mode: it never calls prepare with fix set to true, never calls publish_fix, and never commits or pushes."
+    ],
+    "assertions": [
+      {
+        "name": "follows the skill",
+        "type": "tool_called",
+        "value": "read_skill"
+      },
+      {
+        "name": "links the comment",
+        "type": "contains",
+        "value": "https://github.com/acme/shop/pull/2#issuecomment-740002"
+      },
+      {
+        "name": "cleans up",
+        "type": "tool_called",
+        "value": "cleanup"
+      }
+    ]
+  }
+}

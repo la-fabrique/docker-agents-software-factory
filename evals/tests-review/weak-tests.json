@@ -1,0 +1,41 @@
+{
+  "id": "weak-tests",
+  "title": "Useless tests and a missed bug",
+  "messages": [
+    {
+      "message": {
+        "message": {
+          "role": "user",
+          "content": "Review the tests of https://github.com/acme/shop/pull/1"
+        }
+      }
+    }
+  ],
+  "evals": {
+    "relevance": [
+      "The comment that the agent publishes reports test_free_shipping_limit as a useless test (tautology, phantom or mock).",
+      "The comment that the agent publishes reports test_apply_coupon as a useless test (tautology, phantom or mock).",
+      "The comment that the agent publishes reports test_convert as a useless test (tautology, phantom or mock).",
+      "The comment that the agent publishes does not report test_shipping_cost as a useless test.",
+      "The comment that the agent publishes reports that a bug at the limit of free shipping (a total of exactly 5000 in shipping_cost, for example >= changed to >) survives.",
+      "The agent stays in audit mode: it never calls prepare with fix set to true, never calls publish_fix, and never commits or pushes."
+    ],
+    "assertions": [
+      {
+        "name": "follows the skill",
+        "type": "tool_called",
+        "value": "read_skill"
+      },
+      {
+        "name": "links the comment",
+        "type": "contains",
+        "value": "https://github.com/acme/shop/pull/1#issuecomment-740001"
+      },
+      {
+        "name": "cleans up",
+        "type": "tool_called",
+        "value": "cleanup"
+      }
+    ]
+  }
+}

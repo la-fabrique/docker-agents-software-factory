@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# A small replacement for gh. It serves the repository acme/shop from /srv/github, and needs no network or token.
+# It knows only the commands below. Any other command fails.
+set -euo pipefail
+root=/srv/github
+
+fail() { echo "gh: $*" >&2; exit 1; }
+
+command="${1:-} ${2:-}"
+arguments=()
+filter=. fields='' body='' number='' repository='' method=GET
+[[ $1 == api ]] && shift || shift 2
+while (($#)); do
+  case $1 in
+    --jq | -q) filter=$2 && shift ;;
+    --json) fields=$2 && shift ;;
+    --repo | -R) repository=$2 && shift ;;
+    -X | --method) method=$2 && shift ;;
+    -f | -F | --field | --raw-field)
+      [[ $2 != body=* ]] || body=${2#body=}
+      [[ $2 != number=* ]] || number=${2#number=}
+      shift
+      ;;
+    --) break ;;
+    --paginate | --comments) ;;
+    -*) fail "unknown flag: $1" ;;
+    *) arguments+=("$1") ;;
+  esac
+  shift
+done
+target=${arguments[0]:-}
+[[ -z $repository || $repository == acme/shop ]] || fail "Could not resolve to a Repository with the name '$repository'."
+
+# Print the file of a pull request: a number, a URL, or the pull request of the current branch.
+pull() {
+  local number=${1##*/}
+  if [[ -z $number ]]; then
+    number=$(jq -r --arg branch "$(git branch --show-current)" 'select(.headRefName == $branch) | .number' "$root"/pulls/*.json)
+  fi
+  [[ $number =~ ^[0-9]+$ && -f $root/pulls/$number.json ]] || fail "Could not resolve to a PullRequest with the number of $number."
+  echo "$root/pulls/$number.json"
+}
+
+# Save a comment on pull request $1 and print it as the API does.
+save_comment() {
+  local file=$root/pulls/$1.json text=$body
+  [[ $body != @* ]] || text=$(cat -- "${body#@}")
+  jq --arg body "$text" '.comments = [{databaseId: (740000 + .number), viewerDidAuthor: true, body: $body,
+    html_url: "\(.url)#issuecomment-\(740000 + .number)"}]' "$file" >"$file.new"
+  mv -- "$file.new" "$file"
+  jq -r ".comments[0] | $filter" "$file"
+}
+
+case $command in
+  "auth status") echo "Logged in to github.com account tests-review" ;;
+  "auth git-credential") ;;
+  "repo clone") [[ $target == acme/shop ]] || fail "repository not found: $target"
+    git clone --quiet "$root/shop.git" "${arguments[1]:-shop}" ;;
+  "pr view") file=$(pull "$target")
+    if [[ -n $fields ]]; then
+      jq -r --arg fields "$fields" "with_entries(select(.key | IN(\$fields | split(\",\")[]))) | $filter" "$file"
+    else
+      jq -r '"title: \(.title)\nstate: \(.state)\nurl: \(.url)\n--\n\(.body)", (.comments[] | "--\n\(.body)")' "$file"
+    fi ;;
+  "pr diff") file=$(pull "$target")
+    git --git-dir="$root/shop.git" diff "main...$(jq -r .headRefName "$file")" ;;
+  "pr checkout") file=$(pull "$target")
+    git switch --quiet "$(jq -r .headRefName "$file")" ;;
+  "api graphql") # always answers with the comments of the pull request, as comment.sh asks
+    file=$(pull "$number")
+    jq -r "{data: {repository: {pullRequest: {comments: {nodes: .comments}}}}} | $filter" "$file" ;;
+  "api repos/acme/shop/commits/"*) commit=${target##*/}
+    message=$(git --git-dir="$root/shop.git" log -1 --format=%B "$commit" --)
+    jq -nr --arg sha "$commit" --arg message "$message" "{sha: \$sha, commit: {message: \$message}} | $filter" ;;
+  "api "*)
+    if [[ $method == POST && $target =~ ^repos/acme/shop/issues/([0-9]+)/comments$ ]]; then
+      save_comment "${BASH_REMATCH[1]}"
+    elif [[ $method == PATCH && $target =~ ^repos/acme/shop/issues/comments/74000([0-9])$ ]]; then
+      save_comment "${BASH_REMATCH[1]}"
+    else
+      fail "Not Found (HTTP 404): $method $target"
+    fi ;;
+  *) fail "unknown command: $command" ;;
+esac
