@@ -53,11 +53,13 @@ where anyone on the team can read it, answer it or stop it.
 
 | Agent | What it does |
 | ----- | ------------ |
-| [`tests-review`](agents/tests-review/agent.yaml) | Audits the tests of a pull request and comments on it. With `REVIEW_MODE=fix`, it also fixes the tests. |
+| [`tests-review`](agents/tests-review/tests-review.yaml) | Audits the tests of a pull request and comments on it. With `REVIEW_MODE=fix`, it also fixes the tests. |
 
 ## Skills
 
-Agents share these skills. You can also use them on their own.
+Agents share these skills. You can also use them on their own. Each agent folder holds a copy of the skills it
+uses, in `.agents/skills`, so the folder is all you need to run the agent. Edit `skills/`, then run
+`scripts/sync-skills.py` to update the copies. CI checks them on every pull request.
 
 | Skill | What it does |
 | ----- | ------------ |
@@ -66,7 +68,7 @@ Agents share these skills. You can also use them on their own.
 
 ## Running the agents
 
-There are two ways to run an agent from this repository. The comments at the top of each `agent.yaml` give the
+There are two ways to run an agent from this repository. The comments at the top of each agent file give the
 command, the variables and the token permissions.
 
 - **On its own.** [Docker Agent](https://docker.github.io/docker-agent/) and a GitHub token are enough. Run it in the isolated environment you prefer:

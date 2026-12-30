@@ -6,10 +6,15 @@
 #   audit (default)  audit the tests and comment on the pull request. Nothing is committed.
 #   fix              audit, fix the tests, push the fix to the branch and comment.
 #
-# Run it from a checkout of the pull request branch, in an isolated environment:
+# Run it from a checkout of the pull request branch, in an isolated environment. AGENT_DIR is the absolute path
+# of the folder of this file:
 #
-#   REVIEW_MODE=fix GITHUB_REPOSITORY=owner/repo PR_NUMBER=123 GH_TOKEN=... ANTHROPIC_API_KEY=... \
-#     docker agent run --exec agents/tests-review/agent.yaml "Review the tests of this pull request."
+#   DOCKER_AGENT_KIT_DIR="$AGENT_DIR/.agents" REVIEW_MODE=fix GITHUB_REPOSITORY=owner/repo PR_NUMBER=123 \
+#     GH_TOKEN=... ANTHROPIC_API_KEY=... \
+#     docker agent run --exec "$AGENT_DIR/tests-review.yaml" "Review the tests of this pull request."
+#
+# DOCKER_AGENT_KIT_DIR is required. It makes Docker Agent load the skills of this folder (.agents/skills) and
+# no others. Without it, Docker Agent loads the skills of the repository under review.
 #
 # Token permissions: pull requests (write), and contents: read for audit, write for fix. Nothing else.
 #
@@ -32,12 +37,11 @@ models:
 runtime:
   safety: autonomous
 
-# Shared skills live in /skills at the root of this repository. An explicit source also keeps the agent from
-# loading skills found in the repository under review. Pin a tag or a commit SHA for reproducible runs:
-#   https://github.com/la-fabrique/docker-agents-software-factory?ref=<tag-or-sha>&path=skills
+# Loaded from .agents/skills, next to this file. These are copies of /skills at the root of this repository:
+# edit /skills, then run scripts/sync-skills.py.
 skills:
   tests:
-    - https://github.com/la-fabrique/docker-agents-software-factory/tree/main/skills
+    - local
     - tests-audit
     - tests-fix
 
@@ -67,9 +71,10 @@ agents:
       - Mode: `${env.REVIEW_MODE}`. Only the exact value `fix` means fix mode. Anything else, or nothing,
         means audit mode: never commit or push.
       - The working directory is a checkout of the pull request branch.
+      - Skills folder: `${env.DOCKER_AGENT_KIT_DIR}`
       - `gh` is authenticated. Use it for everything on GitHub.
 
-      If the repository or the pull request number is empty, stop.
+      If the repository, the pull request number or the skills folder is empty, stop.
 
       ## When to do nothing
 
