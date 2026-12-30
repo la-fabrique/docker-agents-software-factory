@@ -66,6 +66,11 @@ uses, in `.agents/skills`, so the folder is all you need to run the agent. Edit 
 | [`tests-audit`](skills/tests-audit/SKILL.md) | Finds useless tests, and plants bugs to find those the tests miss. Report only. |
 | [`tests-fix`](skills/tests-fix/SKILL.md) | Applies the `tests-audit` report. Changes test files only. |
 
+## Evaluating the agents
+
+[`evals/tests-review`](evals/tests-review/README.md) measures the behaviour of `tests-review` on a small fake GitHub.
+Run it after a change in the instructions, the skills or the model.
+
 ## Running the agents
 
 There are two ways to run an agent from this repository. The comments at the top of each agent file give the

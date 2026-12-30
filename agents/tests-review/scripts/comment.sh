@@ -2,7 +2,7 @@
 # Write the comment of tests-review on the pull request, or update it when it exists. Adds the marker, and the diff
 # that publish_fix.sh could not push.
 #
-# Input, as environment variables: clone, body_file (the path of a Markdown file).
+# Input, as environment variables: clone, body (the text of the comment, in Markdown).
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -10,12 +10,12 @@ marker='<!-- tests-review -->'
 max_characters=65536 # limit of GitHub
 
 read_state
-[[ -s ${body_file:-} ]] || fail "body_file is missing or empty: ${body_file:-}"
+[[ ${body:-} == *[![:space:]]* ]] || fail "body is empty"
 
 comment=$folder/comment.out.md
 {
   echo "$marker"
-  grep -vxF -- "$marker" "$body_file" || true
+  grep -vxF -- "$marker" <<<"$body" || true
 } >"$comment"
 if [[ -s $folder/fix.diff ]]; then
   {
